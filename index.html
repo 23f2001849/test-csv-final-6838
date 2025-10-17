@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product Price Calculator</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/5.0.0-beta2/css/bootstrap.min.css">
+  <style>
+    #total-price {
+      font-size: 2em;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <div id="total-price"></div>
+  </div>
+
+  <script>
+    // Function to load the CSV file
+    function loadCSV(filename) {
+      return new Promise((resolve, reject) => {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", filename);
+        xhr.onload = () => resolve(xhr.responseText);
+        xhr.onerror = () => reject(xhr.statusText);
+        xhr.send();
+      });
+    }
+
+    // Function to calculate the total price
+    function calculateTotalPrice(data) {
+      var total = 0;
+      var rows = data.split("\n");
+      rows.forEach(row => {
+        var columns = row.split(",");
+        var price = parseFloat(columns[1]);
+        total += price;
+      });
+      return total.toFixed(2);
+    }
+
+    // Load and calculate the total price
+    loadCSV("products.csv")
+      .then(data => {
+        var totalPrice = calculateTotalPrice(data);
+        document.getElementById("total-price").innerText = "$" + totalPrice;
+      })
+      .catch(error => console.error("Failed to load CSV file: ", error));
+  </script>
+</body>
+</html>
